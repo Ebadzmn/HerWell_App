@@ -4,6 +4,10 @@ class UserModel {
   final String? username;
   final String? name;
   final String? role;
+  final bool? isTrialActive;
+  final bool? hasPremiumAccess;
+  final String? trialExpiresAt;
+  final Map<String, dynamic>? subscription;
 
   UserModel({
     this.id,
@@ -11,6 +15,10 @@ class UserModel {
     this.username,
     this.name,
     this.role,
+    this.isTrialActive,
+    this.hasPremiumAccess,
+    this.trialExpiresAt,
+    this.subscription,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -20,6 +28,10 @@ class UserModel {
       username: json['username']?.toString(),
       name: json['name']?.toString(),
       role: json['role']?.toString(),
+      isTrialActive: json['isTrialActive'] as bool?,
+      hasPremiumAccess: json['hasPremiumAccess'] as bool?,
+      trialExpiresAt: json['trialExpiresAt']?.toString(),
+      subscription: json['subscription'] as Map<String, dynamic>?,
     );
   }
 
@@ -30,6 +42,11 @@ class UserModel {
       'username': username,
       'name': name,
       'role': role,
+      'isTrialActive': isTrialActive,
+      'hasPremiumAccess': hasPremiumAccess,
+      'trialExpiresAt': trialExpiresAt,
+      'subscription': subscription,
     };
   }
 }
+

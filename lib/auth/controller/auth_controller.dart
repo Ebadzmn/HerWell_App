@@ -5,6 +5,7 @@ import '../../core/app_route.dart';
 import '../../core/network/api_client.dart';
 import '../../core/services/notification_service.dart';
 import '../models/login_response_model.dart';
+import '../models/user_model.dart';
 import 'dart:convert';
 
 class AuthController extends GetxController {
@@ -14,6 +15,42 @@ class AuthController extends GetxController {
   final otp = ''.obs;
 
   final resetToken = ''.obs;
+  final currentUser = Rxn<UserModel>();
+
+  bool get hasPremiumAccess => currentUser.value?.hasPremiumAccess ?? false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _loadUserFromPrefs();
+  }
+
+  Future<void> _loadUserFromPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString('user_data');
+    if (userData != null) {
+      try {
+        currentUser.value = UserModel.fromJson(jsonDecode(userData));
+      } catch (e) {
+        debugPrint('Error decoding user_data from prefs: $e');
+      }
+    }
+  }
+
+  Future<void> refreshCurrentUser() async {
+    try {
+      final ApiClient apiClient = Get.find<ApiClient>();
+      final response = await apiClient.get('/auth/me');
+      if (response.isSuccess && response.data != null) {
+        final user = UserModel.fromJson(response.data);
+        currentUser.value = user;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user_data', jsonEncode(user.toJson()));
+      }
+    } catch (e) {
+      debugPrint('Error refreshing current user: $e');
+    }
+  }
 
   Future<void> loginUser(String email, String password) async {
     if (isLoading.value) return; // Prevent multiple requests
@@ -41,6 +78,7 @@ class AuthController extends GetxController {
           await prefs.setString('refresh_token', loginData.refreshToken!);
         }
         if (loginData.user != null) {
+          currentUser.value = loginData.user;
           await prefs.setString('user_data', jsonEncode(loginData.user!.toJson()));
         }
 
@@ -122,7 +160,9 @@ class AuthController extends GetxController {
           await prefs.setString('refresh_token', refreshToken);
         }
         if (response.data['user'] != null) {
-          await prefs.setString('user_data', jsonEncode(response.data['user']));
+          final userObj = UserModel.fromJson(response.data['user']);
+          currentUser.value = userObj;
+          await prefs.setString('user_data', jsonEncode(userObj.toJson()));
         }
 
         // Clear stale onboarding flag so first-time user always sees onboarding
@@ -214,7 +254,9 @@ class AuthController extends GetxController {
           await prefs.setString('refresh_token', refreshToken);
         }
         if (response.data['user'] != null) {
-          await prefs.setString('user_data', jsonEncode(response.data['user']));
+          final userObj = UserModel.fromJson(response.data['user']);
+          currentUser.value = userObj;
+          await prefs.setString('user_data', jsonEncode(userObj.toJson()));
         }
 
         // Clear any stale onboarding flag so the new user sees onboarding
@@ -351,6 +393,7 @@ class AuthController extends GetxController {
       await prefs.remove('access_token');
       await prefs.remove('refresh_token');
       await prefs.remove('user_data');
+      currentUser.value = null;
       // Clear onboarding flag so a different user on the same device goes through onboarding
       await prefs.remove('hasCompletedOnboarding');
 

@@ -8,6 +8,7 @@ import '../workouts/presentation/workouts_screen.dart';
 import '../nutrition/presentation/nutrition_screen.dart';
 import '../community/presentation/community_screen.dart';
 import '../settings/presentation/settings_screen.dart';
+import '../auth/controller/auth_controller.dart';
 import 'navbar_controller.dart';
 
 class NavbarUi extends StatelessWidget {
@@ -34,7 +35,12 @@ class NavbarUi extends StatelessWidget {
           )),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Get.toNamed(AppRoute.aiCoachChat);
+          final authController = Get.find<AuthController>();
+          if (!authController.hasPremiumAccess) {
+            Get.toNamed(AppRoute.premium);
+          } else {
+            Get.toNamed(AppRoute.aiCoachChat);
+          }
         },
         backgroundColor: const Color(0xFF7DD3C0),
         elevation: 4,
@@ -83,7 +89,16 @@ class NavbarUi extends StatelessWidget {
       final inactiveColor = Colors.grey.withOpacity(0.6);
 
       return GestureDetector(
-        onTap: () => controller.changePage(index),
+        onTap: () {
+          if (index == 1 || index == 2 || index == 3) {
+            final authController = Get.find<AuthController>();
+            if (!authController.hasPremiumAccess) {
+              Get.toNamed(AppRoute.premium);
+              return;
+            }
+          }
+          controller.changePage(index);
+        },
         behavior: HitTestBehavior.opaque,
         child: Column(
           mainAxisSize: MainAxisSize.min,

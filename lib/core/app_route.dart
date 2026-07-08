@@ -22,8 +22,8 @@ import '../auth/presentation/forgot_password_otp_screen.dart';
 import '../auth/presentation/reset_password_screen.dart';
 import '../strava/presentation/strava_callback_screen.dart';
 import '../onboarding/presentation/onboarding_screen.dart';
-
 import '../workouts/presentation/ai_coach_chat_screen.dart';
+import 'guards/premium_guard.dart';
 
 class AppRoute {
   static const String splash = '/';
@@ -62,13 +62,13 @@ class AppRoute {
     GetPage(name: navbar, page: () => const NavbarUi()),
     GetPage(name: home, page: () => const HomeScreen()),
     GetPage(name: notification, page: () => const NotificationScreen()),
-    GetPage(name: workouts, page: () => const WorkoutsScreen()),
-    GetPage(name: aiCoachChat, page: () => const AICoachChatScreen()),
-    GetPage(name: workoutLibrary, page: () => const WorkoutLibraryScreen()),
-    GetPage(name: workoutSession, page: () => const WorkoutSessionScreen()),
-    GetPage(name: nutrition, page: () => const NutritionScreen()),
-    GetPage(name: community, page: () => const CommunityScreen()),
-    GetPage(name: postDetail, page: () => const PostDetailScreen()),
+    GetPage(name: workouts, page: () => const WorkoutsScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: aiCoachChat, page: () => const AICoachChatScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: workoutLibrary, page: () => const WorkoutLibraryScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: workoutSession, page: () => const WorkoutSessionScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: nutrition, page: () => const NutritionScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: community, page: () => const CommunityScreen(), middlewares: [PremiumGuard()]),
+    GetPage(name: postDetail, page: () => const PostDetailScreen(), middlewares: [PremiumGuard()]),
     GetPage(name: settings, page: () => SettingsScreen()),
     GetPage(name: privacyPolicy, page: () => const PrivacyPolicyScreen()),
     GetPage(name: deleteAccount, page: () => const DeleteAccountScreen()),
