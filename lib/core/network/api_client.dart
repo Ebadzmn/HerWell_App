@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart' hide Response;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'api_response.dart';
 import 'network_logger.dart';
 
@@ -23,6 +24,7 @@ class ApiClient extends GetxService {
         },
       ),
     );
+    _dio.interceptors.add(AuthInterceptor(this));
     _dio.interceptors.add(NetworkLogger());
   }
 
@@ -199,5 +201,25 @@ class ApiClient extends GetxService {
     }
 
     return ApiResponse.error(errorMessage, statusCode: statusCode, data: data);
+  }
+}
+
+class AuthInterceptor extends Interceptor {
+  final ApiClient apiClient;
+  AuthInterceptor(this.apiClient);
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    if (apiClient._authToken != null) {
+      options.headers['Authorization'] = 'Bearer ${apiClient._authToken}';
+    } else {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('access_token');
+      if (token != null && token.isNotEmpty) {
+        apiClient.setToken(token);
+        options.headers['Authorization'] = 'Bearer $token';
+      }
+    }
+    super.onRequest(options, handler);
   }
 }

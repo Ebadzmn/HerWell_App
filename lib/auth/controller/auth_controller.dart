@@ -35,6 +35,10 @@ class AuthController extends GetxController {
         debugPrint('Error decoding user_data from prefs: $e');
       }
     }
+    final token = prefs.getString('access_token');
+    if (token != null && token.isNotEmpty) {
+      Get.find<ApiClient>().setToken(token);
+    }
   }
 
   Future<void> refreshCurrentUser() async {
