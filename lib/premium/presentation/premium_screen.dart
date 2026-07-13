@@ -142,7 +142,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
         final response = await apiClient.post(
           '/integration/iap/verify-google',
           data: {
-            'packageName': 'com.herwellness.app',
+            'packageName': 'com.herwellnessapp',
             'productId': purchase.productID,
             'token': token,
           },

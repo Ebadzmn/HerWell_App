@@ -173,10 +173,12 @@ class AuthController extends GetxController {
           Get.find<NotificationService>().syncFcmToken();
         }
 
-        Get.snackbar('Welcome!', 'Account created successfully. Let\'s set up your profile.',
+        Get.snackbar('Welcome!', 'Check your email for a verification code.',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: Colors.green.withOpacity(0.1));
-        Get.offAllNamed(AppRoute.onboarding);
+
+        // Server sends OTP for email verification — navigate to OTP screen
+        Get.toNamed(AppRoute.signupOtp);
       } else {
         Get.snackbar('Error', response.message.isNotEmpty ? response.message : 'Registration failed',
             snackPosition: SnackPosition.BOTTOM,
