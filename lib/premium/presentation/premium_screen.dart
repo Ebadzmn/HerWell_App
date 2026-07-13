@@ -24,6 +24,16 @@ class _PremiumScreenState extends State<PremiumScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Pre-select plan if navigated from settings with a plan argument
+    final args = Get.arguments;
+    if (args is Map && args['plan'] != null) {
+      final plan = args['plan'] as String;
+      _selectedProductId = plan == 'annual'
+          ? 'com.herwellnessapp.annual'
+          : 'com.herwellnessapp.monthly';
+    }
+
     final Stream<List<PurchaseDetails>> purchaseUpdated = _inAppPurchase.purchaseStream;
     _subscription = purchaseUpdated.listen((purchaseDetailsList) {
       _listenToPurchaseUpdated(purchaseDetailsList);

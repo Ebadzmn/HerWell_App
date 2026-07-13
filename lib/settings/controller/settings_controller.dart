@@ -30,6 +30,9 @@ class SettingsController extends GetxController {
   final dbContraceptions = <Map<String, dynamic>>[].obs;
   final dbGoals = <Map<String, dynamic>>[].obs;
 
+  // Subscription plan selection (used in settings subscription card)
+  final selectedPlan = 'annual'.obs; // 'annual' | 'monthly'
+
   @override
   void onInit() {
     super.onInit();

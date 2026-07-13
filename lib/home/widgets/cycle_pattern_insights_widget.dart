@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import '../../core/app_colors.dart';
 import '../controller/home_controller.dart';
 import 'package:intl/intl.dart';
+import '../../auth/controller/auth_controller.dart';
+import '../../core/app_route.dart';
 
 class CyclePatternInsightsWidget extends StatelessWidget {
   const CyclePatternInsightsWidget({super.key});
@@ -10,9 +12,11 @@ class CyclePatternInsightsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<HomeController>();
+    final authController = Get.find<AuthController>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Obx(() {
+      final hasPremium = authController.hasPremiumAccess;
       final logsCount = controller.recentLogs.length;
       final canGenerate = logsCount >= 5;
       final insights = controller.aiInsights.value;
@@ -21,7 +25,9 @@ class CyclePatternInsightsWidget extends StatelessWidget {
       final lastGenerated = controller.lastInsightsGenerated.value;
 
       String subtitle = '';
-      if (!canGenerate) {
+      if (!hasPremium) {
+        subtitle = "Upgrade to Premium to unlock AI analysis";
+      } else if (!canGenerate) {
         final remaining = 5 - logsCount;
         subtitle = "Log $remaining more day${remaining != 1 ? 's' : ''} to unlock AI analysis";
       } else if (lastGenerated != null) {
@@ -40,6 +46,10 @@ class CyclePatternInsightsWidget extends StatelessWidget {
             // Header button
             InkWell(
               onTap: () {
+                if (!hasPremium) {
+                  Get.toNamed(AppRoute.premium);
+                  return;
+                }
                 if (isLoading) return;
                 if (insights != null) {
                   controller.isInsightsExpanded.value = !controller.isInsightsExpanded.value;
@@ -94,7 +104,13 @@ class CyclePatternInsightsWidget extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (isLoading)
+                    if (!hasPremium)
+                      const Icon(
+                        Icons.lock_outline_rounded,
+                        color: Color(0xFFE8927C),
+                        size: 20,
+                      )
+                    else if (isLoading)
                       const SizedBox(
                         width: 20,
                         height: 20,

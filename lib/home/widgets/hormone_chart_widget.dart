@@ -2,180 +2,281 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'dart:math' as math;
 import '../../core/app_colors.dart';
+import 'package:get/get.dart';
+import '../../auth/controller/auth_controller.dart';
+import '../../core/app_route.dart';
 
 class HormoneChartWidget extends StatelessWidget {
   const HormoneChartWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Hormone Levels',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF3A2E28),
+    final authController = Get.find<AuthController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Obx(() {
+      final hasPremium = authController.hasPremiumAccess;
+
+      final content = Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hormone Levels',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : const Color(0xFF3A2E28),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Full 28-day cycle view. Tap hormones to toggle. Your current day is highlighted.',
-            style: TextStyle(
-              fontSize: 12,
-              color: Color(0xFF7A6856),
-              height: 1.4,
+            const SizedBox(height: 8),
+            Text(
+              'Full 28-day cycle view. Tap hormones to toggle. Your current day is highlighted.',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.grey[400] : const Color(0xFF7A6856),
+                height: 1.4,
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          // Legends
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildLegend('Oestrogen', const Color(0xFFC87930)),
-              _buildLegend('Progesterone', const Color(0xFF168F7F)),
-              _buildLegend('LH', const Color(0xFFCA3E32)),
-              _buildLegend('FSH', const Color(0xFF7A41AA)),
-            ],
-          ),
-          const SizedBox(height: 20),
-          // Phase Indicator Bar
-          Row(
-            children: [
-              _buildPhaseBar(
-                context: context,
-                flex: 5, 
-                color: const Color(0xFFE8A09A), 
-                label: '1-5',
-                phaseName: 'Menstruation',
-                phaseNum: 1,
-              ),
-              const SizedBox(width: 4),
-              _buildPhaseBar(
-                context: context,
-                flex: 8, 
-                color: const Color(0xFFE8D0A5), 
-                label: '6-13',
-                phaseName: 'Follicular',
-                phaseNum: 2,
-              ),
-              const SizedBox(width: 4),
-              _buildPhaseBar(
-                context: context,
-                flex: 4, 
-                color: const Color(0xFFA5D4B5), 
-                label: '14-17',
-                phaseName: 'Ovulation',
-                phaseNum: 3,
-              ),
-              const SizedBox(width: 4),
-              _buildPhaseBar(
-                context: context,
-                flex: 11, 
-                color: const Color(0xFFC8B8E0), 
-                label: '18-28',
-                phaseName: 'Luteal',
-                phaseNum: 4,
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          SizedBox(
-            height: 200,
-            child: LineChart(
-              LineChartData(
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: false,
-                  getDrawingHorizontalLine: (value) {
-                    return FlLine(
-                      color: Colors.grey.withOpacity(0.1),
-                      strokeWidth: 1,
-                    );
-                  },
+            const SizedBox(height: 20),
+            // Legends
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _buildLegend('Oestrogen', const Color(0xFFC87930)),
+                _buildLegend('Progesterone', const Color(0xFF168F7F)),
+                _buildLegend('LH', const Color(0xFFCA3E32)),
+                _buildLegend('FSH', const Color(0xFF7A41AA)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            // Phase Indicator Bar
+            Row(
+              children: [
+                _buildPhaseBar(
+                  context: context,
+                  flex: 5, 
+                  color: const Color(0xFFE8A09A), 
+                  label: '1-5',
+                  phaseName: 'Menstruation',
+                  phaseNum: 1,
                 ),
-                titlesData: FlTitlesData(
-                  show: true,
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                const SizedBox(width: 4),
+                _buildPhaseBar(
+                  context: context,
+                  flex: 8, 
+                  color: const Color(0xFFE8D0A5), 
+                  label: '6-13',
+                  phaseName: 'Follicular',
+                  phaseNum: 2,
+                ),
+                const SizedBox(width: 4),
+                _buildPhaseBar(
+                  context: context,
+                  flex: 4, 
+                  color: const Color(0xFFA5D4B5), 
+                  label: '14-17',
+                  phaseName: 'Ovulation',
+                  phaseNum: 3,
+                ),
+                const SizedBox(width: 4),
+                _buildPhaseBar(
+                  context: context,
+                  flex: 11, 
+                  color: const Color(0xFFC8B8E0), 
+                  label: '18-28',
+                  phaseName: 'Luteal',
+                  phaseNum: 4,
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              height: 200,
+              child: LineChart(
+                LineChartData(
+                  gridData: FlGridData(
+                    show: true,
+                    drawVerticalLine: false,
+                    getDrawingHorizontalLine: (value) {
+                      return FlLine(
+                        color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.1),
+                        strokeWidth: 1,
+                      );
+                    },
                   ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
+                  titlesData: FlTitlesData(
+                    show: true,
+                    rightTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    topTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 30,
+                        interval: 7,
+                        getTitlesWidget: (value, meta) {
+                          if (value == 0) return const Text('');
+                          return Text(
+                            'Day ${value.toInt()}',
+                            style: TextStyle(
+                              color: isDark ? Colors.grey[500] : AppColors.textSecondary.withOpacity(0.5),
+                              fontSize: 10,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    leftTitles: const AxisTitles(
+                      sideTitles: SideTitles(showTitles: false),
+                    ),
                   ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      interval: 7,
-                      getTitlesWidget: (value, meta) {
-                        if (value == 0) return const Text('');
-                        return Text(
-                          'Day ${value.toInt()}',
-                          style: TextStyle(
-                            color: AppColors.textSecondary.withOpacity(0.5),
-                            fontSize: 10,
-                          ),
-                        );
+                  borderData: FlBorderData(show: false),
+                  minX: 1,
+                  maxX: 28,
+                  minY: 0,
+                  maxY: 100,
+                  lineBarsData: [
+                    _generateLineData(
+                      color: const Color(0xFFC87930),
+                      type: 'oestrogen',
+                    ),
+                    _generateLineData(
+                      color: const Color(0xFF168F7F),
+                      type: 'progesterone',
+                    ),
+                    _generateLineData(
+                      color: const Color(0xFFCA3E32),
+                      type: 'lh',
+                    ),
+                    _generateLineData(
+                      color: const Color(0xFF7A41AA),
+                      type: 'fsh',
+                    ),
+                  ],
+                  lineTouchData: LineTouchData(
+                    touchTooltipData: LineTouchTooltipData(
+                      getTooltipColor: (touchedSpot) => AppColors.primaryDark.withOpacity(0.8),
+                      getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+                        return touchedBarSpots.map((barSpot) {
+                          final flSpot = barSpot;
+                          return LineTooltipItem(
+                            '${flSpot.y.toInt()}',
+                            const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          );
+                        }).toList();
                       },
                     ),
                   ),
-                  leftTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
                 ),
-                borderData: FlBorderData(show: false),
-                minX: 1,
-                maxX: 28,
-                minY: 0,
-                maxY: 100,
-                lineBarsData: [
-                  _generateLineData(
-                    color: const Color(0xFFC87930),
-                    type: 'oestrogen',
-                  ),
-                  _generateLineData(
-                    color: const Color(0xFF168F7F),
-                    type: 'progesterone',
-                  ),
-                  _generateLineData(
-                    color: const Color(0xFFCA3E32),
-                    type: 'lh',
-                  ),
-                  _generateLineData(
-                    color: const Color(0xFF7A41AA),
-                    type: 'fsh',
-                  ),
-                ],
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (touchedSpot) => AppColors.primaryDark.withOpacity(0.8),
-                    getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
-                      return touchedBarSpots.map((barSpot) {
-                        final flSpot = barSpot;
-                        return LineTooltipItem(
-                          '${flSpot.y.toInt()}',
-                          const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                        );
-                      }).toList();
-                    },
-                  ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            _buildPhaseLabelLegend(),
+          ],
+        ),
+      );
+
+      if (hasPremium) {
+        return content;
+      }
+
+      return Stack(
+        children: [
+          Opacity(
+            opacity: 0.15,
+            child: AbsorbPointer(
+              child: content,
+            ),
+          ),
+          Positioned.fill(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                margin: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF2C2C2C).withOpacity(0.9) : Colors.white.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8927C).withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.lock_rounded,
+                        color: Color(0xFFE8927C),
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Unlock Hormone Trends',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Track how your oestrogen, progesterone, LH, and FSH fluctuate throughout your cycle.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? Colors.grey[400] : const Color(0xFF8B7355),
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () => Get.toNamed(AppRoute.premium),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE8927C),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Upgrade to Premium',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          _buildPhaseLabelLegend(),
         ],
-      ),
-    );
+      );
+    });
   }
 
   Widget _buildPhaseBar({

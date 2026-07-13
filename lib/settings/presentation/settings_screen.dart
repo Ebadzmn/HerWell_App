@@ -745,57 +745,71 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
-          // Pricing Cards
+          // Selectable Pricing Cards
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
+            child: Obx(() => Row(
               children: [
                 Expanded(
                   child: _buildPricingCard(
+                    planKey: 'annual',
                     title: 'Annual',
                     price: '£115.99',
                     suffix: '/year',
                     subtitle: '≈ £9.67/month · Save 19%',
                     isBestValue: true,
                     isDark: isDark,
+                    isSelected: controller.selectedPlan.value == 'annual',
+                    onTap: () => controller.selectedPlan.value = 'annual',
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _buildPricingCard(
+                    planKey: 'monthly',
                     title: 'Monthly',
                     price: '£11.99',
                     suffix: '/month',
                     subtitle: '',
                     isBestValue: false,
                     isDark: isDark,
+                    isSelected: controller.selectedPlan.value == 'monthly',
+                    onTap: () => controller.selectedPlan.value = 'monthly',
                   ),
                 ),
               ],
-            ),
+            )),
           ),
           const SizedBox(height: 16),
-          // CTA Button
+          // CTA Button — navigates to PremiumScreen with selected plan
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFE8927C), Color(0xFFA687C6)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
+            child: GestureDetector(
+              onTap: () {
+                Get.toNamed(
+                  AppRoute.premium,
+                  arguments: {'plan': controller.selectedPlan.value},
+                );
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFE8927C), Color(0xFFA687C6)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
                 ),
-              ),
-              alignment: Alignment.center,
-              child: const Text(
-                'Start 7-Day Free Trial',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                alignment: Alignment.center,
+                child: const Text(
+                  'Start 7-Day Free Trial',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ),
@@ -825,90 +839,113 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget _buildPricingCard({
+    required String planKey,
     required String title,
     required String price,
     required String suffix,
     required String subtitle,
     required bool isBestValue,
     required bool isDark,
+    required bool isSelected,
+    required VoidCallback onTap,
   }) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-          decoration: BoxDecoration(
-            color: isBestValue ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0)) : (isDark ? AppColors.darkSurfaceLight : Colors.white),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: isBestValue
-                  ? const Color(0xFFE8927C)
-                  : (isDark ? const Color(0xFF333333) : const Color(0xFFE2D6C8)),
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0))
+                  : isBestValue
+                      ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0))
+                      : (isDark ? AppColors.darkSurfaceLight : Colors.white),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isSelected
+                    ? const Color(0xFFE8927C)
+                    : isBestValue
+                        ? const Color(0xFFE8927C)
+                        : (isDark ? const Color(0xFF333333) : const Color(0xFFE2D6C8)),
+                width: isSelected ? 2 : 1,
+              ),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                    color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: price,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                        ),
+                      ),
+                      TextSpan(
+                        text: suffix,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Color(0xFF8B7355),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (subtitle.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 9, color: Color(0xFF8B7355)),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                if (isSelected) ...[
+                  const SizedBox(height: 6),
+                  const Icon(Icons.check_circle, color: Color(0xFFE8927C), size: 16),
+                ],
+              ],
             ),
           ),
-          child: Column(
-            children: [
-              Text(
-                title,
-                style: TextStyle(fontSize: 12, color: isDark ? Colors.white : const Color(0xFF3A2E28)),
-              ),
-              const SizedBox(height: 4),
-              RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: price,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : const Color(0xFF3A2E28),
-                      ),
+          if (isBestValue)
+            Positioned(
+              top: -8,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFA687C6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Best Value',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.bold,
                     ),
-                    TextSpan(
-                      text: suffix,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF8B7355),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (subtitle.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF8B7355)),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (isBestValue)
-          Positioned(
-            top: -8,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFA687C6), // Light purple
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  'Best Value',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
