@@ -1,3 +1,5 @@
+import 'package:uremz100/Core/Network/api_endpoints.dart';
+
 class RecentlyWatchedResponse {
   final bool success;
   final int statusCode;
@@ -64,7 +66,7 @@ class RecentlyWatchedContentId {
     return RecentlyWatchedContentId(
       id: json['id'] ?? json['_id'] ?? '',
       title: json['title'] ?? '',
-      posterUrl: json['posterUrl'] ?? '',
+      posterUrl: ApiEndpoints.resolveImageUrl(json['posterUrl']),
       type: json['type'] ?? '',
     );
   }

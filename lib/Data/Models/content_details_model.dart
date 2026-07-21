@@ -1,3 +1,5 @@
+import 'package:uremz100/Core/Network/api_endpoints.dart';
+
 class EpisodeModel {
   final String id;
   final String description;
@@ -43,7 +45,7 @@ class EpisodeModel {
       seasonNumber: json['seasonNumber'] is int ? json['seasonNumber'] : (int.tryParse(json['seasonNumber']?.toString() ?? '') ?? 0),
       seriesId: json['seriesId']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
-      thumbnailUrl: json['thumbnailUrl']?.toString() ?? '',
+      thumbnailUrl: ApiEndpoints.resolveImageUrl(json['thumbnailUrl']?.toString()),
       title: json['title']?.toString() ?? '',
       videoUrl: json['videoUrl']?.toString() ?? '',
       requiredCoin: json['requiredCoin'] is int ? json['requiredCoin'] : (int.tryParse(json['requiredCoin']?.toString() ?? '') ?? 0),
@@ -74,7 +76,7 @@ class SeasonModel {
     return SeasonModel(
       id: json['id']?.toString() ?? '',
       episodeCount: json['episodeCount'] is int ? json['episodeCount'] : (int.tryParse(json['episodeCount']?.toString() ?? '') ?? 0),
-      posterUrl: json['posterUrl']?.toString() ?? '',
+      posterUrl: ApiEndpoints.resolveImageUrl(json['posterUrl']?.toString()),
       seasonNumber: json['seasonNumber'] is int ? json['seasonNumber'] : (int.tryParse(json['seasonNumber']?.toString() ?? '') ?? 0),
       seriesId: json['seriesId']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
@@ -144,7 +146,7 @@ class ContentDetailsModel {
       id: json['id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
-      posterUrl: json['posterUrl']?.toString() ?? '',
+      posterUrl: ApiEndpoints.resolveImageUrl(json['posterUrl']?.toString()),
       duration: json['duration'] is int ? json['duration'] : (int.tryParse(json['duration']?.toString() ?? '') ?? 0),
       releaseYear: json['releaseYear'] is int ? json['releaseYear'] : (int.tryParse(json['releaseYear']?.toString() ?? '') ?? 0),
       rating: (json['rating'] is num ? (json['rating'] as num).toDouble() : (double.tryParse(json['rating']?.toString() ?? '') ?? 0.0)),

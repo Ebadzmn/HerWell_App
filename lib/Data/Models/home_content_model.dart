@@ -1,3 +1,5 @@
+import 'package:uremz100/Core/Network/api_endpoints.dart';
+
 class HomeContentResponse {
   final List<HomeSection> sections;
 
@@ -59,7 +61,7 @@ class ContentItem {
     return ContentItem(
       id: json['id'],
       title: json['title'] ?? '',
-      posterUrl: json['posterUrl'] ?? '',
+      posterUrl: ApiEndpoints.resolveImageUrl(json['posterUrl']),
       rating: (json['rating'] ?? 0.0).toDouble(),
       contentType: json['type'] ?? json['contentType'] ?? '',
       isRecent: json['isRecent'] ?? false,

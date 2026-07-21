@@ -1,6 +1,6 @@
 class ApiEndpoints {
   // Base URL
-  static const String baseUrl = 'https://nayem5002.binarybards.online/api/v1';
+  static const String baseUrl = 'https://dodgerblue-echidna-816488.hostingersite.com/api/v1';
 
   // Auth endpoints
   static const String register = '/users/';
@@ -42,4 +42,17 @@ class ApiEndpoints {
   static String watchProgress(String contentId) => '/recently-watched/content/$contentId';
   static const String searchContent = '/contents/search';
   static String seasonEpisodes(String seasonId) => '/contents/seasons/$seasonId/episodes';
+
+  // Utility to fix image paths returned by backend
+  static String resolveImageUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    if (url.startsWith('http') || url.startsWith('https')) return url;
+    if (url.contains('/nodejs/uploads/')) {
+      final parts = url.split('/nodejs/uploads/');
+      if (parts.length > 1) {
+        return 'https://dodgerblue-echidna-816488.hostingersite.com/nodejs/uploads/${parts.last}';
+      }
+    }
+    return url;
+  }
 }

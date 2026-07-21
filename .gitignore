@@ -16,3 +16,5 @@ android/local.properties
 
 *.log
 *.lock
+config.bat
+node_modules
