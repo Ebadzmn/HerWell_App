@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:herwellness_flutter/core/network/api_client.dart';
 import '../../core/app_colors.dart';
 import '../../core/app_route.dart';
 import '../controller/home_controller.dart';
@@ -12,11 +13,13 @@ class HeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SettingsController settingsController = Get.isRegistered<SettingsController>() 
+    final SettingsController settingsController =
+        Get.isRegistered<SettingsController>()
         ? Get.find<SettingsController>()
         : Get.put(SettingsController());
 
-    final NotificationController notificationController = Get.isRegistered<NotificationController>() 
+    final NotificationController notificationController =
+        Get.isRegistered<NotificationController>()
         ? Get.find<NotificationController>()
         : Get.put(NotificationController());
 
@@ -33,24 +36,57 @@ class HeaderWidget extends StatelessWidget {
               return Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A1A),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF1A1A1A),
                   shape: BoxShape.circle,
-                  image: hasAvatar
-                      ? DecorationImage(
-                          image: NetworkImage(settingsController.avatarUrl.value),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
                 ),
-                child: !hasAvatar
-                    ? Center(
+                child: hasAvatar
+                    ? ClipOval(
+                        child: Image.network(
+                          settingsController.avatarUrl.value,
+                          headers: {
+                            if (Get.isRegistered<ApiClient>() &&
+                                Get.find<ApiClient>().authToken != null)
+                              'Authorization':
+                                  'Bearer ${Get.find<ApiClient>().authToken}',
+                          },
+                          fit: BoxFit.cover,
+                          width: 40,
+                          height: 40,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Center(
+                              child: Text(
+                                settingsController.username.value.isNotEmpty
+                                    ? settingsController.username.value
+                                          .substring(0, 1)
+                                          .toLowerCase()
+                                    : (settingsController.name.value.isNotEmpty
+                                          ? settingsController.name.value
+                                                .substring(0, 1)
+                                                .toLowerCase()
+                                          : 'h'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Georgia',
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      )
+                    : Center(
                         child: Text(
                           settingsController.username.value.isNotEmpty
-                              ? settingsController.username.value.substring(0, 1).toLowerCase()
+                              ? settingsController.username.value
+                                    .substring(0, 1)
+                                    .toLowerCase()
                               : (settingsController.name.value.isNotEmpty
-                                  ? settingsController.name.value.substring(0, 1).toLowerCase()
-                                  : 'h'),
+                                    ? settingsController.name.value
+                                          .substring(0, 1)
+                                          .toLowerCase()
+                                    : 'h'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontFamily: 'Georgia',
@@ -58,8 +94,7 @@ class HeaderWidget extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                      )
-                    : null,
+                      ),
               );
             }),
           ),
@@ -88,7 +123,11 @@ class HeaderWidget extends StatelessWidget {
                         color: Colors.white.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 24),
+                      child: const Icon(
+                        Icons.notifications_none_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                     ),
                     if (count > 0)
                       Positioned(

@@ -11,7 +11,7 @@ class ApiClient extends GetxService {
 
   // Can be updated when user logs in
   String? _authToken;
-
+  String? get authToken => _authToken;
   ApiClient({required this.baseUrl}) {
     _dio = Dio(
       BaseOptions(

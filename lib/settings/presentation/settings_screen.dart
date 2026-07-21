@@ -3,11 +3,12 @@ import 'package:get/get.dart';
 import 'package:herwellness_flutter/core/app_colors.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import '../controller/settings_controller.dart';
-
+import '../../core/network/api_client.dart';
 import '../../core/app_route.dart';
 import '../../auth/controller/auth_controller.dart';
 import '../../home/widgets/cycle_references_widget.dart';
-
+import '../../premium/controller/premium_controller.dart';
+import 'package:url_launcher/url_launcher.dart';
 class SettingsScreen extends StatelessWidget {
   SettingsScreen({super.key});
 
@@ -60,26 +61,63 @@ class SettingsScreen extends StatelessWidget {
                     Stack(
                       children: [
                         Obx(
-                          () => CircleAvatar(
-                            radius: 28,
-                            backgroundColor: const Color(0xFFD49A9B),
-                            backgroundImage:
-                                controller.avatarUrl.value.isNotEmpty
-                                ? NetworkImage(controller.avatarUrl.value)
-                                : null,
-                            child: controller.avatarUrl.value.isEmpty
-                                ? Text(
-                                    controller.username.value.isNotEmpty
-                                        ? controller.username.value[0]
-                                              .toUpperCase()
-                                        : 'M',
-                                    style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                          () => Container(
+                            width: 56,
+                            height: 56,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFD49A9B),
+                              shape: BoxShape.circle,
+                            ),
+                            child: controller.avatarUrl.value.isNotEmpty
+                                ? ClipOval(
+                                    child: Image.network(
+                                      controller.avatarUrl.value,
+                                      headers: {
+                                        if (Get.isRegistered<ApiClient>() &&
+                                            Get.find<ApiClient>().authToken !=
+                                                null)
+                                          'Authorization':
+                                              'Bearer ${Get.find<ApiClient>().authToken}',
+                                      },
+                                      fit: BoxFit.cover,
+                                      width: 56,
+                                      height: 56,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                            return Center(
+                                              child: Text(
+                                                controller
+                                                        .username
+                                                        .value
+                                                        .isNotEmpty
+                                                    ? controller
+                                                          .username
+                                                          .value[0]
+                                                          .toUpperCase()
+                                                    : 'M',
+                                                style: const TextStyle(
+                                                  fontSize: 24,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            );
+                                          },
                                     ),
                                   )
-                                : null,
+                                : Center(
+                                    child: Text(
+                                      controller.username.value.isNotEmpty
+                                          ? controller.username.value[0]
+                                                .toUpperCase()
+                                          : 'M',
+                                      style: const TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ),
                           ),
                         ),
                         Positioned(
@@ -121,7 +159,9 @@ class SettingsScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                                color: isDark
+                                    ? Colors.white
+                                    : const Color(0xFF3A2E28),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -277,7 +317,9 @@ class SettingsScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF3A2E28),
                           ),
                         ),
                       ),
@@ -386,7 +428,11 @@ class SettingsScreen extends StatelessWidget {
       onTap: onTap,
       child: Column(
         children: [
-          Divider(height: 1, thickness: 1, color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
@@ -723,10 +769,6 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Start your 7-day free trial — cancel anytime.',
-                  style: TextStyle(color: Colors.white, fontSize: 12),
-                ),
               ],
             ),
           ),
@@ -748,37 +790,39 @@ class SettingsScreen extends StatelessWidget {
           // Selectable Pricing Cards
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Obx(() => Row(
-              children: [
-                Expanded(
-                  child: _buildPricingCard(
-                    planKey: 'annual',
-                    title: 'Annual',
-                    price: '£115.99',
-                    suffix: '/year',
-                    subtitle: '≈ £9.67/month · Save 19%',
-                    isBestValue: true,
-                    isDark: isDark,
-                    isSelected: controller.selectedPlan.value == 'annual',
-                    onTap: () => controller.selectedPlan.value = 'annual',
+            child: Obx(
+              () => Row(
+                children: [
+                  Expanded(
+                    child: _buildPricingCard(
+                      planKey: 'annual',
+                      title: 'Annual',
+                      price: '£115.99',
+                      suffix: '/year',
+                      subtitle: '≈ £9.67/month · Save 19%',
+                      isBestValue: true,
+                      isDark: isDark,
+                      isSelected: controller.selectedPlan.value == 'annual',
+                      onTap: () => controller.selectedPlan.value = 'annual',
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildPricingCard(
-                    planKey: 'monthly',
-                    title: 'Monthly',
-                    price: '£11.99',
-                    suffix: '/month',
-                    subtitle: '',
-                    isBestValue: false,
-                    isDark: isDark,
-                    isSelected: controller.selectedPlan.value == 'monthly',
-                    onTap: () => controller.selectedPlan.value = 'monthly',
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _buildPricingCard(
+                      planKey: 'monthly',
+                      title: 'Monthly',
+                      price: '£11.99',
+                      suffix: '/month',
+                      subtitle: '',
+                      isBestValue: false,
+                      isDark: isDark,
+                      isSelected: controller.selectedPlan.value == 'monthly',
+                      onTap: () => controller.selectedPlan.value = 'monthly',
+                    ),
                   ),
-                ),
-              ],
-            )),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           // CTA Button — navigates to PremiumScreen with selected plan
@@ -786,38 +830,136 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: GestureDetector(
               onTap: () {
-                Get.toNamed(
-                  AppRoute.premium,
-                  arguments: {'plan': controller.selectedPlan.value},
-                );
+                final premiumController = Get.find<PremiumController>();
+                final productId = controller.selectedPlan.value == 'annual'
+                    ? 'com.herwellnessapp.annual'
+                    : 'com.herwellnessapp.monthly';
+                premiumController.buyProduct(productId);
               },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFE8927C), Color(0xFFA687C6)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
+              child: Obx(() {
+                final premiumController = Get.find<PremiumController>();
+                final isPurchasing = premiumController.purchasing.value;
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFE8927C), Color(0xFFA687C6)],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
                   ),
-                ),
-                alignment: Alignment.center,
-                child: const Text(
-                  'Start 7-Day Free Trial',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
+                  alignment: Alignment.center,
+                  child: isPurchasing
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Subscribe Now',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                );
+              }),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              'Payment will be charged to your Apple ID account at the confirmation of purchase. Subscription automatically renews unless it is canceled at least 24 hours before the end of the current period. You can manage and cancel your subscriptions by going to your account settings on the App Store after purchase.',
+              style: TextStyle(
+                fontSize: 10,
+                color: isDark ? Colors.white54 : const Color(0xFF8B7355),
+                height: 1.3,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: () {
+              final premiumController = Get.find<PremiumController>();
+              premiumController.restorePurchases();
+            },
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              'Restore Purchases',
+              style: TextStyle(
+                fontSize: 12,
+                color: isDark ? Colors.white70 : const Color(0xFF3A2E28),
+                fontWeight: FontWeight.bold,
+                decoration: TextDecoration.underline,
               ),
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'No charge for 7 days · Cancel anytime in App Store',
-            style: TextStyle(fontSize: 10, color: Color(0xFF8B7355)),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: () async {
+                  final url = Uri.parse('https://herwellness.com/terms');
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url);
+                  }
+                },
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Terms of Use',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isDark ? Colors.white54 : const Color(0xFF8B7355),
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+              Text(
+                ' | ',
+                style: TextStyle(
+                  fontSize: 10,
+                  color: isDark ? Colors.white54 : const Color(0xFF8B7355),
+                ),
+              ),
+              TextButton(
+                onPressed: () async {
+                  final url = Uri.parse('https://herwellness.com/privacy');
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url);
+                  }
+                },
+                style: TextButton.styleFrom(
+                  minimumSize: Size.zero,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  'Privacy Policy',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isDark ? Colors.white54 : const Color(0xFF8B7355),
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
         ],
@@ -832,7 +974,10 @@ class SettingsScreen extends StatelessWidget {
         const SizedBox(width: 12),
         Text(
           text,
-          style: TextStyle(fontSize: 13, color: isDark ? Colors.white : const Color(0xFF3A2E28)),
+          style: TextStyle(
+            fontSize: 13,
+            color: isDark ? Colors.white : const Color(0xFF3A2E28),
+          ),
         ),
       ],
     );
@@ -862,15 +1007,17 @@ class SettingsScreen extends StatelessWidget {
               color: isSelected
                   ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0))
                   : isBestValue
-                      ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0))
-                      : (isDark ? AppColors.darkSurfaceLight : Colors.white),
+                  ? (isDark ? const Color(0xFF3B2F2A) : const Color(0xFFFAF5F0))
+                  : (isDark ? AppColors.darkSurfaceLight : Colors.white),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isSelected
                     ? const Color(0xFFE8927C)
                     : isBestValue
-                        ? const Color(0xFFE8927C)
-                        : (isDark ? const Color(0xFF333333) : const Color(0xFFE2D6C8)),
+                    ? const Color(0xFFE8927C)
+                    : (isDark
+                          ? const Color(0xFF333333)
+                          : const Color(0xFFE2D6C8)),
                 width: isSelected ? 2 : 1,
               ),
             ),
@@ -893,7 +1040,9 @@ class SettingsScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: isDark ? Colors.white : const Color(0xFF3A2E28),
+                          color: isDark
+                              ? Colors.white
+                              : const Color(0xFF3A2E28),
                         ),
                       ),
                       TextSpan(
@@ -910,13 +1059,20 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(fontSize: 9, color: Color(0xFF8B7355)),
+                    style: const TextStyle(
+                      fontSize: 9,
+                      color: Color(0xFF8B7355),
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ],
                 if (isSelected) ...[
                   const SizedBox(height: 6),
-                  const Icon(Icons.check_circle, color: Color(0xFFE8927C), size: 16),
+                  const Icon(
+                    Icons.check_circle,
+                    color: Color(0xFFE8927C),
+                    size: 16,
+                  ),
                 ],
               ],
             ),
@@ -928,7 +1084,10 @@ class SettingsScreen extends StatelessWidget {
               right: 0,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFA687C6),
                     borderRadius: BorderRadius.circular(12),
@@ -959,26 +1118,40 @@ class SettingsScreen extends StatelessWidget {
         children: [
           _buildAppSettingItem(
             icon: Icons.light_mode_outlined,
-            iconBgColor: isDark ? const Color(0xFF333333) : const Color(0xFFF3EFEA),
+            iconBgColor: isDark
+                ? const Color(0xFF333333)
+                : const Color(0xFFF3EFEA),
             iconColor: isDark ? Colors.white : const Color(0xFF3A2E28),
             title: 'Appearance',
             isToggle: true,
             isDark: isDark,
           ),
-          Divider(height: 1, thickness: 1, color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0),
+          ),
           _buildAppSettingItem(
             icon: Icons.notifications_outlined,
-            iconBgColor: isDark ? const Color(0xFF4A2B24) : const Color(0xFFFFF0EC),
+            iconBgColor: isDark
+                ? const Color(0xFF4A2B24)
+                : const Color(0xFFFFF0EC),
             iconColor: const Color(0xFFE8927C),
             title: 'Notifications',
             isToggle: true,
             isNotificationToggle: true,
             isDark: isDark,
           ),
-          Divider(height: 1, thickness: 1, color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0),
+          ),
           _buildAppSettingItem(
             icon: Icons.privacy_tip_outlined,
-            iconBgColor: isDark ? const Color(0xFF3A2D4A) : const Color(0xFFF4F0F9),
+            iconBgColor: isDark
+                ? const Color(0xFF3A2D4A)
+                : const Color(0xFFF4F0F9),
             iconColor: const Color(0xFFA687C6),
             title: 'Privacy & Data',
             isDark: isDark,
@@ -1090,7 +1263,9 @@ class SettingsScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isDark ? const Color(0xFF333333) : const Color(0xFFCDBEAE)),
+          border: Border.all(
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFCDBEAE),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

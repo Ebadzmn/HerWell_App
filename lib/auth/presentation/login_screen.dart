@@ -44,40 +44,6 @@ class LoginScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 40),
-              _buildSocialButton(
-                text: 'Continue with Google',
-                logo: Image.network(
-                  'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/1024px-Google_%22G%22_logo.svg.png',
-                  height: 20,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.g_mobiledata, color: Colors.blue, size: 28),
-                ),
-                onPressed: () {
-                  Get.snackbar(
-                    'Not Implemented',
-                    'This feature is not implemented yet.',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.blueGrey,
-                    colorText: Colors.white,
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              _buildSocialButton(
-                text: 'Continue with Apple',
-                logo: const Icon(Icons.apple, color: Colors.black, size: 24),
-                onPressed: () {
-                  Get.snackbar(
-                    'Not Implemented',
-                    'This feature is not implemented yet.',
-                    snackPosition: SnackPosition.BOTTOM,
-                    backgroundColor: Colors.blueGrey,
-                    colorText: Colors.white,
-                  );
-                },
-              ),
-              const SizedBox(height: 32),
-              _buildSocialDivider(),
-              const SizedBox(height: 32),
               _buildLabel('Email'),
               _buildTextField(
                 controller: _emailController,
@@ -169,61 +135,7 @@ class LoginScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSocialButton({
-    required String text,
-    required Widget logo,
-    required VoidCallback onPressed,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          side: const BorderSide(color: Color(0xFFE5E7EB), width: 1.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          backgroundColor: Colors.white,
-          elevation: 0,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            logo,
-            const SizedBox(width: 12),
-            Text(
-              text,
-              style: const TextStyle(
-                color: Color(0xFF374151),
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  Widget _buildSocialDivider() {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1.5)),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            'OR',
-            style: TextStyle(
-              color: Color(0xFF9CA3AF),
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-        const Expanded(child: Divider(color: Color(0xFFE5E7EB), thickness: 1.5)),
-      ],
-    );
-  }
 
   Widget _buildLabel(String text) {
     return Padding(
