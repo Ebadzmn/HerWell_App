@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_route.dart';
 import '../controller/auth_controller.dart';
 
@@ -253,17 +254,45 @@ class LoginScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        TextButton(
-          onPressed: () => Get.toNamed(AppRoute.privacyPolicy),
-          child: const Text(
-            'Privacy Policy',
-            style: TextStyle(
-              color: Color(0xFF6B7280),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () => Get.toNamed(AppRoute.privacyPolicy),
+              child: const Text(
+                'Privacy Policy',
+                style: TextStyle(
+                  color: Color(0xFF6B7280),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
-          ),
+            const Text(' • ', style: TextStyle(color: Color(0xFF6B7280))),
+            TextButton(
+              onPressed: () async {
+                final Uri url = Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+                if (await canLaunchUrl(url)) {
+                  await launchUrl(url, mode: LaunchMode.externalApplication);
+                }
+              },
+              child: const Text(
+                'Terms of Use (EULA)',
+                style: TextStyle(
+                  color: Color(0xFF6B7280),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Zero tolerance for objectionable content or abusive behavior.',
+          style: TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+          textAlign: TextAlign.center,
         ),
       ],
     );
