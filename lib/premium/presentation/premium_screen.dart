@@ -323,16 +323,18 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 _buildPlanCard(
                   id: 'com.herwellnessapp.monthly',
                   title: 'Monthly Subscription',
+                  duration: '1 Month',
                   price: monthlyPrice,
-                  subtitle: '7-Day Free Trial included',
+                  subtitle: '7-Day Free Trial included · Renews monthly',
                   badge: 'Cancel anytime',
                 ),
                 const SizedBox(height: 12),
                 _buildPlanCard(
                   id: 'com.herwellnessapp.annual',
                   title: 'Annual Subscription',
+                  duration: '1 Year',
                   price: annualPrice,
-                  subtitle: '7-Day Free Trial included',
+                  subtitle: '7-Day Free Trial included · Renews yearly',
                   badge: 'BEST VALUE - SAVE 50%',
                   highlighted: true,
                 ),
@@ -358,7 +360,43 @@ class _PremiumScreenState extends State<PremiumScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
+
+                // Legal links for Apple App Store Guideline 3.1.2(c)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton(
+                      onPressed: () => Get.toNamed(AppRoute.privacyPolicy),
+                      child: const Text(
+                        'Privacy Policy',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                    const Text(' • ', style: TextStyle(color: AppColors.textMuted)),
+                    TextButton(
+                      onPressed: () async {
+                        final Uri url = Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+                        if (await canLaunchUrl(url)) {
+                          await launchUrl(url, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      child: const Text(
+                        'Terms of Use (EULA)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
 
                 // Divider and mock simulated purchase options for developer sandbox validation
                 Row(
@@ -450,6 +488,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
   Widget _buildPlanCard({
     required String id,
     required String title,
+    required String duration,
     required String price,
     required String subtitle,
     required String badge,
@@ -507,6 +546,22 @@ class _PremiumScreenState extends State<PremiumScreen> {
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withAlpha(20),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          duration,
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ],
