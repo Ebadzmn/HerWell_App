@@ -117,9 +117,17 @@ class PostDetailScreen extends StatelessWidget {
                   ),
                 )
               else
-                ...post.comments.map((comment) {
+                ...post.comments.where((comment) {
+                  final author = comment.createdBy.isNotEmpty ? comment.createdBy : (comment.authorName ?? '');
+                  return !controller.blockedUsers.contains(author) && !controller.blockedUsers.contains(comment.authorName);
+                }).map((comment) {
                   final commentTime = DateFormat('jm').format(comment.createdAt);
                   return _buildComment(
+                    context: context,
+                    controller: controller,
+                    commentId: comment.id,
+                    postId: post.id,
+                    createdBy: comment.createdBy,
                     name: comment.authorName ?? 'Anonymous',
                     text: comment.content,
                     time: commentTime,
@@ -191,7 +199,19 @@ class PostDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildComment({required String name, required String text, required String time, bool isDark = false}) {
+  Widget _buildComment({
+    required BuildContext context,
+    required CommunityController controller,
+    required String commentId,
+    required String postId,
+    required String createdBy,
+    required String name,
+    required String text,
+    required String time,
+    bool isDark = false,
+  }) {
+    final userIdentifier = createdBy.isNotEmpty ? createdBy : name;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
@@ -214,7 +234,44 @@ class PostDetailScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(name, style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppColors.textPrimary)),
-                    Text(time, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                    Row(
+                      children: [
+                        Text(time, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                        PopupMenuButton<String>(
+                          icon: const Icon(Icons.more_vert, size: 16, color: Colors.grey),
+                          padding: EdgeInsets.zero,
+                          onSelected: (value) {
+                            if (value == 'report') {
+                              _showReportCommentDialog(context, controller, commentId, postId, userIdentifier, text);
+                            } else if (value == 'block') {
+                              _showBlockUserConfirmation(context, controller, userIdentifier);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'report',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.flag_outlined, color: Colors.orange, size: 16),
+                                  SizedBox(width: 6),
+                                  Text('Report Comment', style: TextStyle(fontSize: 13)),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'block',
+                              child: Row(
+                                children: [
+                                  Icon(Icons.block_rounded, color: Colors.redAccent, size: 16),
+                                  SizedBox(width: 6),
+                                  Text('Block User', style: TextStyle(fontSize: 13)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -224,6 +281,105 @@ class PostDetailScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  static void _showReportCommentDialog(
+    BuildContext context,
+    CommunityController controller,
+    String commentId,
+    String postId,
+    String author,
+    String content,
+  ) {
+    String selectedReason = 'Objectionable Content';
+    final List<String> reasons = [
+      'Objectionable Content',
+      'Abusive / Harassment',
+      'Spam or misleading',
+      'Inappropriate behavior',
+    ];
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('Report Comment', style: TextStyle(fontWeight: FontWeight.bold)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Select a reason for reporting this comment:'),
+                  const SizedBox(height: 12),
+                  ...reasons.map((r) => RadioListTile<String>(
+                    title: Text(r, style: const TextStyle(fontSize: 13)),
+                    value: r,
+                    groupValue: selectedReason,
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => selectedReason = val);
+                      }
+                    },
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  )),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    await controller.reportContent(
+                      contentType: 'comment',
+                      postId: postId,
+                      commentId: commentId,
+                      reportedContent: content,
+                      reportedAuthor: author,
+                      reason: selectedReason,
+                    );
+                  },
+                  child: const Text('Submit Report', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  static void _showBlockUserConfirmation(BuildContext context, CommunityController controller, String username) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Block $username?'),
+          content: const Text(
+            'Blocking this user will permanently hide all their current and future posts and comments.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.black87),
+              onPressed: () async {
+                Navigator.pop(context);
+                await controller.blockUser(username);
+              },
+              child: const Text('Block', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
   }
 }

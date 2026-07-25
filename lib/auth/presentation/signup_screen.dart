@@ -1,17 +1,25 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../controller/auth_controller.dart';
 import '../../core/app_route.dart';
 
-class SignupScreen extends StatelessWidget {
-  SignupScreen({super.key});
+class SignupScreen extends StatefulWidget {
+  const SignupScreen({super.key});
 
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
   final _nameController = TextEditingController();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final AuthController controller = Get.put(AuthController());
+  bool _acceptedEula = false;
 
   @override
   Widget build(BuildContext context) {
@@ -93,10 +101,72 @@ class SignupScreen extends StatelessWidget {
                 prefixIcon: Icons.lock_outline,
                 isPassword: true,
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 24),
+
+              // Mandatory EULA / Terms acceptance checkbox for Apple Guideline 1.2
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Checkbox(
+                    value: _acceptedEula,
+                    activeColor: const Color(0xFF111827),
+                    onChanged: (val) {
+                      setState(() {
+                        _acceptedEula = val ?? false;
+                      });
+                    },
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: RichText(
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563), height: 1.4),
+                          children: [
+                            const TextSpan(text: 'I agree to the '),
+                            TextSpan(
+                              text: 'Terms of Use (EULA)',
+                              style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF111827), decoration: TextDecoration.underline),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () async {
+                                  final Uri url = Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+                                  if (await canLaunchUrl(url)) {
+                                    await launchUrl(url, mode: LaunchMode.externalApplication);
+                                  }
+                                },
+                            ),
+                            const TextSpan(text: ' and '),
+                            TextSpan(
+                              text: 'Privacy Policy',
+                              style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF111827), decoration: TextDecoration.underline),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () => Get.toNamed(AppRoute.privacyPolicy),
+                            ),
+                            const TextSpan(
+                              text: '. Zero tolerance for objectionable content or abusive behavior. Violators will be banned.',
+                              style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w500),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
               Obx(() => _buildPrimaryButton(
                 text: controller.isLoading.value ? 'Loading...' : 'Create account',
                 onPressed: controller.isLoading.value ? () {} : () async {
+                  if (!_acceptedEula) {
+                    Get.snackbar(
+                      'Terms Acceptance Required',
+                      'You must accept the Terms of Use (EULA) and Privacy Policy before creating an account.',
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: Colors.redAccent,
+                      colorText: Colors.white,
+                    );
+                    return;
+                  }
                   if (_nameController.text.isEmpty || 
                       _usernameController.text.isEmpty || 
                       _emailController.text.isEmpty || 
@@ -119,16 +189,38 @@ class SignupScreen extends StatelessWidget {
                 },
               )),
               const SizedBox(height: 24),
-              TextButton(
-                onPressed: () => Get.toNamed(AppRoute.privacyPolicy),
-                child: const Text(
-                  'Privacy Policy',
-                  style: TextStyle(
-                    color: Color(0xFF6B7280),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => Get.toNamed(AppRoute.privacyPolicy),
+                    child: const Text(
+                      'Privacy Policy',
+                      style: TextStyle(
+                        color: Color(0xFF6B7280),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
+                  const Text(' • ', style: TextStyle(color: Color(0xFF6B7280))),
+                  TextButton(
+                    onPressed: () async {
+                      final Uri url = Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+                      if (await canLaunchUrl(url)) {
+                        await launchUrl(url, mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    child: const Text(
+                      'Terms of Use (EULA)',
+                      style: TextStyle(
+                        color: Color(0xFF6B7280),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -393,7 +393,38 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ],
                   ),
                 ),
-                const Icon(Icons.more_horiz, color: Colors.grey),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_horiz, color: Colors.grey),
+                  onSelected: (value) {
+                    if (value == 'report') {
+                      _showReportPostDialog(id, username, content);
+                    } else if (value == 'block') {
+                      _showBlockUserConfirmation(username);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    const PopupMenuItem(
+                      value: 'report',
+                      child: Row(
+                        children: [
+                          Icon(Icons.flag_outlined, color: Colors.orange, size: 18),
+                          SizedBox(width: 8),
+                          Text('Report Post'),
+                        ],
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'block',
+                      child: Row(
+                        children: [
+                          Icon(Icons.block_rounded, color: Colors.redAccent, size: 18),
+                          SizedBox(width: 8),
+                          Text('Block User'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -423,12 +454,107 @@ class _CommunityScreenState extends State<CommunityScreen> {
                   },
                 ),
                 const Spacer(),
-                const Icon(Icons.flag_outlined, size: 18, color: Colors.grey),
+                IconButton(
+                  icon: const Icon(Icons.flag_outlined, size: 18, color: Colors.grey),
+                  onPressed: () => _showReportPostDialog(id, username, content),
+                  tooltip: 'Report Post',
+                ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void _showReportPostDialog(String postId, String authorName, String content) {
+    String selectedReason = 'Objectionable Content';
+    final List<String> reasons = [
+      'Objectionable Content',
+      'Abusive / Harassment',
+      'Spam or misleading',
+      'Inappropriate behavior',
+    ];
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('Report Post', style: TextStyle(fontWeight: FontWeight.bold)),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Help us keep HerWellness safe. Select a reason:'),
+                  const SizedBox(height: 12),
+                  ...reasons.map((r) => RadioListTile<String>(
+                    title: Text(r, style: const TextStyle(fontSize: 13)),
+                    value: r,
+                    groupValue: selectedReason,
+                    onChanged: (val) {
+                      if (val != null) {
+                        setState(() => selectedReason = val);
+                      }
+                    },
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                  )),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    await controller.reportContent(
+                      contentType: 'post',
+                      postId: postId,
+                      reportedContent: content,
+                      reportedAuthor: authorName,
+                      reason: selectedReason,
+                    );
+                  },
+                  child: const Text('Submit Report', style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showBlockUserConfirmation(String username) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Block $username?'),
+          content: const Text(
+            'Blocking this user will permanently hide all their current and future posts and comments from your feed.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.black87),
+              onPressed: () async {
+                Navigator.pop(context);
+                await controller.blockUser(username);
+              },
+              child: const Text('Block', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      },
     );
   }
 

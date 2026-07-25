@@ -1153,8 +1153,29 @@ class SettingsScreen extends StatelessWidget {
                 ? const Color(0xFF3A2D4A)
                 : const Color(0xFFF4F0F9),
             iconColor: const Color(0xFFA687C6),
-            title: 'Privacy & Data',
+            title: 'Privacy Policy',
             isDark: isDark,
+            onTap: () => Get.toNamed(AppRoute.privacyPolicy),
+          ),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: isDark ? const Color(0xFF333333) : const Color(0xFFF6F3F0),
+          ),
+          _buildAppSettingItem(
+            icon: Icons.description_outlined,
+            iconBgColor: isDark
+                ? const Color(0xFF2C3E50)
+                : const Color(0xFFEBF5FB),
+            iconColor: const Color(0xFF3498DB),
+            title: 'Terms of Use (EULA)',
+            isDark: isDark,
+            onTap: () async {
+              final Uri url = Uri.parse('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/');
+              if (await canLaunchUrl(url)) {
+                await launchUrl(url, mode: LaunchMode.externalApplication);
+              }
+            },
           ),
         ],
       ),
@@ -1169,11 +1190,14 @@ class SettingsScreen extends StatelessWidget {
     bool isToggle = false,
     bool isNotificationToggle = false,
     required bool isDark,
+    VoidCallback? onTap,
   }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        children: [
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -1216,8 +1240,9 @@ class SettingsScreen extends StatelessWidget {
             const Icon(Icons.chevron_right, color: Color(0xFFC4B8AD), size: 20),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildSignOutButton(bool isDark) {
     return InkWell(
